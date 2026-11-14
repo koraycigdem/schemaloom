@@ -1,0 +1,52 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { DialectId } from '../core/sql/generator'
+
+export type Selection = { type: 'table' | 'relation'; id: string } | null
+export type DockTab = 'design' | 'sql'
+
+/** A connection the user just drew, waiting for the relation dialog to confirm it. */
+export interface PendingConnection {
+  from: { tableId: string; columnId: string }
+  to: { tableId: string; columnId: string }
+}
+
+interface UiState {
+  theme: 'light' | 'dark'
+  dialect: DialectId
+  dockTab: DockTab
+  selection: Selection
+  pendingConnection: PendingConnection | null
+  setTheme: (theme: 'light' | 'dark') => void
+  setDialect: (dialect: DialectId) => void
+  setDockTab: (tab: DockTab) => void
+  select: (selection: Selection) => void
+  setPendingConnection: (pending: PendingConnection | null) => void
+}
+
+/**
+ * UI state lives apart from the schema on purpose: selecting a table or
+ * switching theme is not part of the document, so it must not create undo
+ * steps or end up in an exported file.
+ */
+export const useUiStore = create<UiState>()(
+  persist(
+    (set) => ({
+      theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+      dialect: 'postgres',
+      dockTab: 'sql',
+      selection: null,
+      pendingConnection: null,
+      setTheme: (theme) => set({ theme }),
+      setDialect: (dialect) => set({ dialect }),
+      setDockTab: (dockTab) => set({ dockTab }),
+      select: (selection) => set({ selection }),
+      setPendingConnection: (pendingConnection) => set({ pendingConnection }),
+    }),
+    {
+      name: 'schemaloom:ui',
+      // Only preferences are remembered between visits.
+      partialize: (s) => ({ theme: s.theme, dialect: s.dialect, dockTab: s.dockTab }),
+    },
+  ),
+)
