@@ -7,7 +7,7 @@ No backend, no account: your schema is saved in your own browser.
 
 ![SchemaLoom demo: drawing a many-to-many relation and switching SQL dialects](docs/demo.gif)
 
-**Live demo:** _link goes here after the first Vercel deploy_ · [Türkçe README](README.tr.md)
+**Live demo:** https://schemaloom.vercel.app · [Türkçe README](README.tr.md)
 
 ## Features
 
