@@ -1,0 +1,165 @@
+@import 'tailwindcss';
+
+/* Dark mode is driven by a `.dark` class on <html>, so the user's choice can override the OS. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Components only use these names (bg-surface, text-muted...),
+ * never raw colours, so light and dark themes are a single swap of variables.
+ *
+ * The six "thread" colours identify tables: a table's header and every
+ * relation line that points at it share one colour, so you can follow a
+ * foreign key across the canvas by colour alone.
+ */
+:root {
+  --canvas: #eceff4;
+  --surface: #ffffff;
+  --raised: #f5f7fa;
+  --line: #d3d9e2;
+  --ink: #17212e;
+  --muted: #586577;
+  --accent: #1f3a8a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2e8f8;
+  --danger: #b3261e;
+  --dot: #c5ccd8;
+
+  --thread-0: #3552c4;
+  --thread-1: #c2452d;
+  --thread-2: #b9860b;
+  --thread-3: #1e8a84;
+  --thread-4: #b03a78;
+  --thread-5: #5e8a2f;
+
+  --code-keyword: #1f3a8a;
+  --code-type: #1e8a84;
+  --code-string: #a8431f;
+  --code-number: #8a5a00;
+  --code-comment: #7a8696;
+}
+
+.dark {
+  --canvas: #0e141c;
+  --surface: #161e29;
+  --raised: #1c2633;
+  --line: #2c3848;
+  --ink: #e6ebf2;
+  --muted: #94a1b3;
+  --accent: #86a3f7;
+  --accent-ink: #0e141c;
+  --accent-soft: #1f2c4b;
+  --danger: #f2877f;
+  --dot: #2a3545;
+
+  --thread-0: #7c9bf5;
+  --thread-1: #ee7a63;
+  --thread-2: #e8b93a;
+  --thread-3: #4fd1c5;
+  --thread-4: #e079b0;
+  --thread-5: #9bc25e;
+
+  --code-keyword: #86a3f7;
+  --code-type: #4fd1c5;
+  --code-string: #ee9a7a;
+  --code-number: #e8b93a;
+  --code-comment: #6f7c8e;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── React Flow ───────────────────────────────────────────────────────── */
+
+.react-flow {
+  --xy-background-color: var(--canvas);
+  --xy-background-pattern-color: var(--dot);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--raised);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--canvas) 70%, transparent);
+  --xy-connectionline-stroke-default: var(--accent);
+  --xy-attribution-background-color: transparent;
+}
+
+/* Connection points on each column: hidden until the table is hovered. */
+.sl-handle.react-flow__handle {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--surface);
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.react-flow__node:hover .sl-handle,
+.react-flow__node.selected .sl-handle,
+.sl-connecting .sl-handle {
+  opacity: 1;
+}
+/* A larger invisible hit area makes the small dots easy to grab, also on touch. */
+.sl-handle.react-flow__handle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+/* ── SQL syntax colours (highlight.js class names) ────────────────────── */
+
+.hljs-keyword,
+.hljs-operator {
+  color: var(--code-keyword);
+  font-weight: 500;
+}
+.hljs-type,
+.hljs-built_in {
+  color: var(--code-type);
+}
+.hljs-string {
+  color: var(--code-string);
+}
+.hljs-number,
+.hljs-literal {
+  color: var(--code-number);
+}
+.hljs-comment {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
