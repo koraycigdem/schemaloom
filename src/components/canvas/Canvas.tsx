@@ -22,7 +22,8 @@ import { useUiStore } from '../../store/uiStore'
 import { cx } from '../../lib/cx'
 import { Button } from '../ui/controls'
 import { RelationEdge, type RelationEdgeType, RelationMarkers } from './RelationEdge'
-import { columnIdFromHandle, handleId, TABLE_NODE_WIDTH } from './handles'
+import { edgeSides } from '../../core/layout/edgeRouting'
+import { columnIdFromHandle, handleId } from './handles'
 import { TableNode, type TableNodeType } from './TableNode'
 
 // Defined outside the component so React Flow gets the same objects on every render.
@@ -64,17 +65,14 @@ export function Canvas({ onAddTable }: { onAddTable: () => void }) {
   }, [schema, selection, setNodes])
 
   const edges = useMemo<RelationEdgeType[]>(() => {
-    const centerX = (tableId: string) =>
-      (nodes.find((n) => n.id === tableId)?.position.x ?? 0) + TABLE_NODE_WIDTH / 2
+    // Live node positions, so lines follow a table while it is being dragged.
+    const x = (tableId: string) => nodes.find((n) => n.id === tableId)?.position.x ?? 0
 
     return schema.relations.map((relation) => {
-      const from = centerX(relation.from.tableId)
-      const to = centerX(relation.to.tableId)
-      // Leave each table from the side that faces the other one. When they sit
-      // above each other (or it is a self-reference), loop around the right side.
-      const stacked = Math.abs(from - to) < TABLE_NODE_WIDTH * 0.75
-      const sourceSide = stacked || from < to ? 'r' : 'l'
-      const targetSide = stacked || from >= to ? 'r' : 'l'
+      const { source: sourceSide, target: targetSide } = edgeSides(
+        x(relation.from.tableId),
+        x(relation.to.tableId),
+      )
       const color = schema.tables.find((t) => t.id === relation.to.tableId)?.color ?? 0
 
       return {

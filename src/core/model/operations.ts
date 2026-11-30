@@ -6,6 +6,7 @@
  * the store stays tiny, undo/redo is just "keep the previous object",
  * and every editing rule can be unit tested without rendering anything.
  */
+import { estimatedTableHeight, TABLE_WIDTH } from '../layout/geometry'
 import { newId } from './ids'
 import type { Column, Index, LogicalType, Relation, RelationKind, Schema, Table } from './types'
 
@@ -227,11 +228,6 @@ export function removeRelation(schema: Schema, relationId: string): Schema {
   return { ...schema, relations: schema.relations.filter((r) => r.id !== relationId) }
 }
 
-/** Rough on-canvas height of a table: a header plus one row per column. */
-function estimatedHeight(table: Table): number {
-  return 44 + table.columns.length * 28
-}
-
 /** `books` -> `book`, `categories` -> `category`. Good enough for naming FK columns. */
 export function singularize(name: string): string {
   if (/ies$/i.test(name)) return name.replace(/ies$/i, 'y')
@@ -289,7 +285,7 @@ export function createJunctionTable(
     // Horizontally between the two tables, and below both so it does not cover them.
     position: {
       x: Math.round((a.position.x + b.position.x) / 2),
-      y: Math.max(a.position.y + estimatedHeight(a), b.position.y + estimatedHeight(b)) + 60,
+      y: Math.max(a.position.y + estimatedTableHeight(a), b.position.y + estimatedTableHeight(b)) + 60,
     },
     color: schema.tables.length % THREAD_COLOR_COUNT,
   }
@@ -319,4 +315,31 @@ export function foreignKeyColumnIds(schema: Schema): Set<string> {
     for (const id of r.from.columnIds) ids.add(id)
   }
   return ids
+}
+
+/**
+ * Adds the tables and relations of `incoming` to `base`, to the right of the
+ * existing tables. Clashing table names get a numeric suffix; ids are already
+ * unique, so relations inside `incoming` keep working.
+ */
+export function mergeSchemas(base: Schema, incoming: Schema): Schema {
+  const rightEdge = Math.max(0, ...base.tables.map((t) => t.position.x + TABLE_WIDTH))
+  const offset = base.tables.length > 0 ? rightEdge + 120 : 0
+  const taken = base.tables.map((t) => t.name)
+
+  const tables = incoming.tables.map((t, i) => {
+    const name = uniqueName(t.name, taken)
+    taken.push(name)
+    return {
+      ...t,
+      name,
+      position: { x: t.position.x + offset, y: t.position.y },
+      color: (base.tables.length + i) % THREAD_COLOR_COUNT,
+    }
+  })
+  return {
+    ...base,
+    tables: [...base.tables, ...tables],
+    relations: [...base.relations, ...incoming.relations],
+  }
 }
