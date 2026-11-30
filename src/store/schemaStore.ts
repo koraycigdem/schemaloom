@@ -2,6 +2,7 @@ import { temporal } from 'zundo'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Schema } from '../core/model/types'
+import { validateSchema } from '../core/model/validation'
 import { librarySchema } from '../examples/library'
 
 interface SchemaState {
@@ -43,6 +44,17 @@ export const useSchemaStore = create<SchemaState>()(
       name: 'schemaloom:project',
       version: 1,
       partialize: (state) => ({ schema: state.schema }),
+      // localStorage can hold anything: an older format, a half-written value,
+      // something edited by hand. Validate it, and fall back to the example
+      // rather than crash the editor on startup.
+      merge: (persisted, current) => {
+        try {
+          const { schema } = validateSchema((persisted as { schema?: unknown })?.schema)
+          return { ...current, schema }
+        } catch {
+          return current
+        }
+      },
     },
   ),
 )
