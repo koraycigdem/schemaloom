@@ -95,10 +95,94 @@ React Flow düğümlerin kendi yerel kopyasını tutar. Tablo sürüklenirken ya
 bu kopya değişir; şema, sürükleme bittiğinde bir kez güncellenir. Sonuç: akıcı
 sürükleme, her sürükleme için tek bir geri alma adımı ve localStorage'a tek yazma.
 
-## 9. Testler
+## 9. SQL'den diyagram: içe aktarma hattı
+
+`src/core/sql/parser/` altında, her biri tek iş yapan dört adım:
+
+```
+metin ─► lexer.ts ─► (SQL Server ise) tsql.ts ─► node-sql-parser ─► parse.ts ─► Schema ─► dagre
+         ifadelere     T-SQL'i PostgreSQL          AST (ağaç)        AST'yi        otomatik
+         böl           sözdizimine çevir                              modele çevir  yerleşim
+```
+
+- **Lexer neden var?** `;` ile bölmek yetmez: `DEFAULT 'a;b'` içindeki noktalı
+  virgül bir ifade sonu değildir. Lexer yalnızca string, tırnaklı isim ve
+  yorumların nerede başlayıp bittiğini bilir; dilbilgisi bilmez. Bu kadarı
+  hem güvenli bölmeye hem de string'lere dokunmadan anahtar kelime
+  değiştirmeye yeter.
+- **SQL Server neden PostgreSQL üzerinden?** Kütüphanenin T-SQL dilbilgisi
+  foreign key'leri hiç okuyamıyor; FK'sız bir içe aktarma işe yaramaz.
+  İki dialect'in DDL kısmı çok benzer olduğu için farkları (`[isim]`,
+  `IDENTITY(1,1)`, `NVARCHAR`, `BIT`...) çevirip PostgreSQL dilbilgisini
+  kullanmak, parser yazmaktan çok daha küçük bir iş. Kütüphaneyle yalnızca
+  `parse.ts` konuştuğu için bu geçici çözüm tek dosyada kalıyor (Adapter pattern).
+- **Hata toleransı:** Her ifade ayrı parse edilir. Okunamayan bir ifade
+  bütün içe aktarmayı bozmaz; atlanır ve kullanıcıya listelenir. INSERT,
+  SET gibi tablo tanımı olmayan ifadeler sessizce sayılır.
+- **Foreign key'ler en sonda çözülür:** Betikte bir FK, henüz tanımlanmamış
+  bir tabloya işaret edebilir. Bu yüzden FK'lar önce bekleyen listeye alınır,
+  bütün tablolar okunduktan sonra ilişkiye çevrilir.
+- **1-1 mi 1-N mi?** FK sütunu aynı zamanda UNIQUE ise (ya da birincil
+  anahtarın kendisiyse) bir üst kayda en fazla bir alt kayıt bağlanabilir:
+  ilişki 1-1 olarak okunur. Aksi halde 1-N.
+
+## 10. Gidiş-dönüş (round-trip) testi
+
+İçe aktarmanın en güçlü testi şu: şemadan SQL üret, o SQL'i içe aktar,
+yeniden SQL üret. Üç dialect için de iki betik birebir aynı olmalı. Bu tek
+test hem üreticiyi hem okuyucuyu birlikte doğrular; yolda kaybolan herhangi
+bir bilgi (bir UNIQUE, bir ON DELETE, bir tip uzunluğu) farkı hemen gösterir.
+
+Bu test gerçek bir tasarım hatası da yakaladı: SQL Server'da RESTRICT yok,
+üretici onu `ON DELETE NO ACTION` diye yazıyordu. Bu zaten varsayılan davranış
+olduğundan artık hiç yazılmıyor; çıktı sadeleşti, gidiş-dönüş birebir oldu.
+
+## 11. Otomatik yerleşim (dagre)
+
+SQL'den gelen tabloların konumu yoktur. Tablolar graf düğümü, foreign key'ler
+kenar olur; kenar üst tablodan (referans verilen) alt tabloya yönelir. dagre
+katmanlı yerleşimle üst tabloları sola, alt tabloları sağa koyar ve her
+sütundaki sırayı çizgi kesişmesini azaltacak şekilde seçer.
+
+## 12. Proje dosyası ve doğrulama
+
+`.schemaloom.json` biçimi `{ format, version, schema }` sarmalayıcısı taşır;
+ileride biçim değişirse eski dosyalar tanınıp dönüştürülebilir. Dışarıdan
+gelen her veri (açılan dosya, localStorage) `zod` ile doğrulanır, çünkü
+TypeScript tipleri çalışma anında yoktur. İki seviye var:
+
+- **Şekil hatalı** (ör. `tables` bir dizi değil): dosya reddedilir.
+- **Şekil doğru ama referans kırık** (ör. silinmiş bir tabloya ilişki): kırık
+  parça atılır, gerisi açılır ve kullanıcıya kaç parçanın atıldığı söylenir.
+
+## 13. Dışa aktarma: PNG ve SVG neden farklı yollardan?
+
+- **PNG:** `html-to-image`, ekrandaki DOM'u kopyalayıp tuvale çizer; sonuç
+  ekranın piksel piksel aynısıdır.
+- **SVG:** Aynı yöntem 1,2 MB'lık, içinde HTML gömülü bir dosya üretiyordu ve
+  tasarım araçlarında düzgün açılmıyordu. Bu yüzden SVG doğrudan şemadan,
+  gerçek dikdörtgen, metin ve çizgilerle çiziliyor (`core/export/svg.ts`):
+  dosya 12 KB ve Figma'da her öğe ayrı düzenlenebilir. Çizgilerin hangi
+  kenardan çıktığını ekranla aynı fonksiyon hesaplıyor (`edgeRouting.ts`),
+  böylece iki görüntü birbirinden sapmıyor.
+
+## 14. Paket boyutu
+
+SQL dilbilgileri dialect başına ~300 KB. Bunlar ve yerleşim motoru yalnızca
+kullanıldıklarında yüklenir (dinamik `import()`); editörün açılışı
+etkilenmez. Doğrulama için `zod`'un ağaç-sallamaya uygun `zod/mini` sürümü
+kullanılıyor ve yazı tiplerinin yalnızca Latin ve Latin Extended (Türkçe
+karakterler) alt kümeleri yükleniyor.
+
+## 15. Testler
 
 `npm test` şunları doğrular:
 
 - Üç dialect için SQL çıktısı (tipler, tırnaklama, otomatik artan, FK, index)
 - Bileşik birincil anahtar, 1-1 için UNIQUE, döngüsel referans
 - Şema işlemleri: basamaklı silme, ara tablo oluşturma, isim çakışmaları
+- SQL içe aktarma: `pg_dump`, `mysqldump` ve SSMS biçimindeki betikler,
+  bozuk ifadeler, eksik tablolara FK, üç dialect'te gidiş-dönüş
+- Otomatik yerleşimde çakışan tablo olmaması
+- Proje dosyası: geçersiz JSON, yeni sürüm dosyası, kırık referans onarımı
+- SVG: özel karakterlerin kaçışı, dosya boyutu

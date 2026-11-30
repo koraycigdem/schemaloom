@@ -11,7 +11,7 @@ No backend, no account: your schema is saved in your own browser.
 
 ## Features
 
-Working today (v0.1):
+Working today (v0.2):
 
 - **Visual ER editor.** Add tables, define columns (name, type, primary key,
   NOT NULL, UNIQUE, auto-increment, default value) and drag tables around.
@@ -21,6 +21,16 @@ Working today (v0.1):
   the junction table, with its composite primary key and both foreign keys.
 - **SQL for three databases.** `CREATE TABLE`, foreign keys and indexes for
   PostgreSQL, MySQL and SQL Server, with syntax highlighting, copy and `.sql` download.
+- **SQL import.** Paste a `CREATE TABLE` script or open a `.sql` file and get
+  the diagram, laid out automatically. Reads real-world dumps: `pg_dump`,
+  `mysqldump` and SQL Server Management Studio scripts, foreign keys and
+  indexes included. The dialect is detected from the script; anything that
+  is skipped or approximated (an `ENUM`, say) is listed after the import.
+- **Projects as files.** Save and open `.schemaloom.json` files. Opened files
+  are validated, and broken references are repaired instead of crashing the editor.
+- **Image export.** PNG for slides and documents; SVG drawn as real shapes and
+  text, so it stays small and editable in Figma, Illustrator or Inkscape.
+- **Tidy up.** One click re-arranges all tables so lines cross as little as possible.
 - **Undo and redo**, autosave to `localStorage`, light and dark themes.
 
 Planned: see the [roadmap](#roadmap).
@@ -38,6 +48,9 @@ Planned: see the [roadmap](#roadmap).
 | Diagram | [React Flow](https://reactflow.dev) (`@xyflow/react`) | Pan, zoom, drag and connect out of the box |
 | State | Zustand, zundo | A few lines instead of Redux boilerplate; undo/redo and persistence as middleware |
 | Styling | Tailwind CSS 4 | Design tokens as CSS variables, so theming is one variable swap |
+| SQL parsing | [node-sql-parser](https://github.com/taozhi8833998/node-sql-parser) | Grammars for PostgreSQL and MySQL in one API; loaded only when you import |
+| Auto layout | [dagre](https://github.com/dagrejs/dagre) | Layered graph layout: parents left of children, few crossings |
+| Validation | zod (`zod/mini`) | Checks files and saved data at runtime; the mini build keeps the bundle small |
 | Tests | Vitest | Same config as Vite; runs the core logic in plain Node |
 
 ## Getting started
@@ -77,13 +90,17 @@ flowchart LR
 ```
 src/
 ├── core/                 Pure TypeScript. No React, fully unit tested.
-│   ├── model/            Schema types and pure editing operations
-│   └── sql/generator/    Shared generator + one file per SQL dialect
+│   ├── model/            Schema types, pure editing operations, runtime validation
+│   ├── sql/generator/    Shared generator + one file per SQL dialect
+│   ├── sql/parser/       SQL import: lexer, T-SQL translation, AST -> Schema
+│   ├── layout/           Automatic layout and shared table geometry
+│   ├── export/           Schema -> standalone SVG drawing
+│   └── io/               The .schemaloom.json file format
 ├── store/                Zustand stores: the schema (with undo) and UI state
 ├── components/
 │   ├── canvas/           Table nodes, relation edges, the canvas
 │   ├── panels/           Table editor, relation editor, SQL panel
-│   ├── dialogs/          New relation dialog
+│   ├── dialogs/          New relation and SQL import dialogs
 │   └── ui/               Buttons, inputs and other small controls
 └── examples/             Ready-made schemas
 ```
@@ -99,14 +116,23 @@ Three decisions shape the code:
 3. **Foreign keys after tables.** The generator emits all `CREATE TABLE`
    statements first and adds foreign keys with `ALTER TABLE`, so table order
    never matters and circular references work.
+4. **Round-trip testing.** Import is tested by generating SQL from a schema,
+   importing it and generating again: for every dialect the two scripts must
+   be identical. One test covers both halves and catches anything lost on the way.
+5. **Working around a library gap.** node-sql-parser's SQL Server grammar
+   cannot read foreign keys at all. Instead of dropping SQL Server import,
+   a small token-aware translator (`tsql.ts`) rewrites the few T-SQL
+   differences (brackets, `IDENTITY`, `NVARCHAR`...) and reuses the
+   PostgreSQL grammar. Because only one adapter file talks to the library,
+   the workaround stays contained.
 
 A longer write-up in Turkish is in [docs/MIMARI.md](docs/MIMARI.md).
 
 ## Roadmap
 
 - [x] Visual editor and SQL generation for three dialects
-- [ ] Import: paste `CREATE TABLE` SQL and get the diagram
-- [ ] JSON import/export, PNG and SVG export
+- [x] Import: paste `CREATE TABLE` SQL and get the diagram
+- [x] JSON import/export, PNG and SVG export
 - [ ] Design checks: missing primary keys, unindexed foreign keys, naming, normalization hints
 - [ ] Describe a system in plain language and get a schema (Claude API, bring your own key)
 - [ ] Example gallery (library, e-commerce, school), tablet layout polish

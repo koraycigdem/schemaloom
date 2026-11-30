@@ -10,7 +10,7 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
 
 [English README](README.md)
 
-## Özellikler (v0.1)
+## Özellikler (v0.2)
 
 - **Görsel ER editörü:** tablo ekleme, sütun tanımlama (isim, tip, PK, NOT NULL,
   UNIQUE, otomatik artan, varsayılan değer), sürükle-bırak.
@@ -20,6 +20,12 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
   yabancı anahtarıyla otomatik oluşturma.
 - **Üç veritabanı için SQL:** `CREATE TABLE`, foreign key ve index; renklendirme,
   kopyalama ve `.sql` indirme.
+- **SQL'den diyagram:** `CREATE TABLE` betiğini yapıştırın ya da `.sql` dosyası
+  açın; diyagram otomatik yerleşimle çizilir. `pg_dump`, `mysqldump` ve SSMS
+  çıktılarını foreign key ve index'leriyle okur, dialect'i kendisi tanır.
+- **Proje dosyaları:** `.schemaloom.json` olarak kaydetme ve açma.
+- **Görsel dışa aktarma:** PNG ve tasarım araçlarında düzenlenebilen gerçek SVG.
+- **Otomatik düzen:** tek tıkla tabloları çizgiler en az kesişecek şekilde dizer.
 - Geri al / yinele, otomatik kayıt, açık ve koyu tema.
 
 ## Kurulum
@@ -42,8 +48,8 @@ Mimari kararların Türkçe anlatımı: [docs/MIMARI.md](docs/MIMARI.md).
 ## Yol haritası
 
 - [x] Görsel editör ve üç dialect için SQL üretimi
-- [ ] SQL'den diyagram (CREATE TABLE yapıştırma)
-- [ ] JSON içe/dışa aktarma, PNG ve SVG
+- [x] SQL'den diyagram (CREATE TABLE yapıştırma)
+- [x] JSON içe/dışa aktarma, PNG ve SVG
 - [ ] Tasarım kontrolü: PK'sız tablo, index'siz FK, isimlendirme, normalizasyon ipuçları
 - [ ] Doğal dilden şema (Claude API, kullanıcının kendi anahtarıyla)
 - [ ] Örnek şemalar ve tablet düzeni
