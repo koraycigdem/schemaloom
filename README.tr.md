@@ -10,7 +10,7 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
 
 [English README](README.md)
 
-## Özellikler (v0.2)
+## Özellikler (v0.3)
 
 - **Görsel ER editörü:** tablo ekleme, sütun tanımlama (isim, tip, PK, NOT NULL,
   UNIQUE, otomatik artan, varsayılan değer), sürükle-bırak.
@@ -25,6 +25,10 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
   çıktılarını foreign key ve index'leriyle okur, dialect'i kendisi tanır.
 - **Proje dosyaları:** `.schemaloom.json` olarak kaydetme ve açma.
 - **Görsel dışa aktarma:** PNG ve tasarım araçlarında düzenlenebilen gerçek SVG.
+- **Tasarım kontrolü:** şema siz düzenledikçe incelenir. PK'sız tablo,
+  index'siz foreign key, tip uyuşmazlığı, tutarsız isimlendirme ve
+  normalizasyon ipuçları (1NF, 2NF, 3NF). Uyarıya tıklayınca ilgili tablo ve
+  sütunlar vurgulanır, nedeni açıklanır, uygunsa tek tıkla düzeltilir.
 - **Otomatik düzen:** tek tıkla tabloları çizgiler en az kesişecek şekilde dizer.
 - Geri al / yinele, otomatik kayıt, açık ve koyu tema.
 
@@ -50,7 +54,7 @@ Mimari kararların Türkçe anlatımı: [docs/MIMARI.md](docs/MIMARI.md).
 - [x] Görsel editör ve üç dialect için SQL üretimi
 - [x] SQL'den diyagram (CREATE TABLE yapıştırma)
 - [x] JSON içe/dışa aktarma, PNG ve SVG
-- [ ] Tasarım kontrolü: PK'sız tablo, index'siz FK, isimlendirme, normalizasyon ipuçları
+- [x] Tasarım kontrolü: PK'sız tablo, index'siz FK, isimlendirme, normalizasyon ipuçları
 - [ ] Doğal dilden şema (Claude API, kullanıcının kendi anahtarıyla)
 - [ ] Örnek şemalar ve tablet düzeni
 

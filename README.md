@@ -11,7 +11,7 @@ No backend, no account: your schema is saved in your own browser.
 
 ## Features
 
-Working today (v0.2):
+Working today (v0.3):
 
 - **Visual ER editor.** Add tables, define columns (name, type, primary key,
   NOT NULL, UNIQUE, auto-increment, default value) and drag tables around.
@@ -30,6 +30,19 @@ Working today (v0.2):
   are validated, and broken references are repaired instead of crashing the editor.
 - **Image export.** PNG for slides and documents; SVG drawn as real shapes and
   text, so it stays small and editable in Figma, Illustrator or Inkscape.
+- **Design checks.** The schema is reviewed as you edit, in four groups:
+  - *Integrity:* missing primary keys, foreign keys that reference
+    non-unique columns or a different type, duplicate names, many-to-many
+    relations without a junction table.
+  - *Performance:* foreign keys without an index.
+  - *Naming:* mixed casing styles, mixed singular and plural table names,
+    reserved words, names that need quoting.
+  - *Normalization hints:* repeating groups like `phone1, phone2` and
+    comma-separated lists (1NF), columns that depend on part of a composite
+    key (2NF) or on another foreign key (3NF).
+
+  Clicking an issue pans to the table and highlights the columns involved,
+  explains why it matters, and offers a one-click fix where there is a safe one.
 - **Tidy up.** One click re-arranges all tables so lines cross as little as possible.
 - **Undo and redo**, autosave to `localStorage`, light and dark themes.
 
@@ -93,6 +106,7 @@ src/
 │   ├── model/            Schema types, pure editing operations, runtime validation
 │   ├── sql/generator/    Shared generator + one file per SQL dialect
 │   ├── sql/parser/       SQL import: lexer, T-SQL translation, AST -> Schema
+│   ├── lint/             Design checks: one pure function per rule
 │   ├── layout/           Automatic layout and shared table geometry
 │   ├── export/           Schema -> standalone SVG drawing
 │   └── io/               The .schemaloom.json file format
@@ -119,7 +133,11 @@ Three decisions shape the code:
 4. **Round-trip testing.** Import is tested by generating SQL from a schema,
    importing it and generating again: for every dialect the two scripts must
    be identical. One test covers both halves and catches anything lost on the way.
-5. **Working around a library gap.** node-sql-parser's SQL Server grammar
+5. **Checks as pure functions.** Each design rule is a function
+   `(schema) => Issue[]`, listed in one registry. A rule is added by writing
+   one function and its tests; the panel, the badges on tables and the
+   quick fixes pick it up without changes.
+6. **Working around a library gap.** node-sql-parser's SQL Server grammar
    cannot read foreign keys at all. Instead of dropping SQL Server import,
    a small token-aware translator (`tsql.ts`) rewrites the few T-SQL
    differences (brackets, `IDENTITY`, `NVARCHAR`...) and reuses the
@@ -133,7 +151,7 @@ A longer write-up in Turkish is in [docs/MIMARI.md](docs/MIMARI.md).
 - [x] Visual editor and SQL generation for three dialects
 - [x] Import: paste `CREATE TABLE` SQL and get the diagram
 - [x] JSON import/export, PNG and SVG export
-- [ ] Design checks: missing primary keys, unindexed foreign keys, naming, normalization hints
+- [x] Design checks: missing primary keys, unindexed foreign keys, naming, normalization hints
 - [ ] Describe a system in plain language and get a schema (Claude API, bring your own key)
 - [ ] Example gallery (library, e-commerce, school), tablet layout polish
 

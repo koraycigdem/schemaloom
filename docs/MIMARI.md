@@ -174,7 +174,54 @@ etkilenmez. Doğrulama için `zod`'un ağaç-sallamaya uygun `zod/mini` sürüm�
 kullanılıyor ve yazı tiplerinin yalnızca Latin ve Latin Extended (Türkçe
 karakterler) alt kümeleri yükleniyor.
 
-## 15. Testler
+## 15. Tasarım kontrolü (`src/core/lint/`)
+
+Her kural saf bir fonksiyondur: `(schema) => Issue[]`. Kurallar birbirini ve
+React'i bilmez; `index.ts` içindeki listeye eklenen her kural paneldeki
+listede, tablo başlığındaki işarette ve hızlı düzeltmede kendiliğinden
+görünür. Yeni kural eklemek bir fonksiyon ve testlerini yazmak demek.
+
+Her `Issue` şunları taşır: önem derecesi, kategori, vurgulanacak tablo ve
+sütunlar, tek cümlelik mesaj, "neden önemli" açıklaması ve varsa hızlı
+düzeltme. Hızlı düzeltme de saf bir `(schema) => schema` fonksiyonu; bu yüzden
+geri alınabilir ve test edilebilir.
+
+**Önem dereceleri:**
+
+| Derece | Anlamı | Örnek |
+| --- | --- | --- |
+| error | SQL çalışmaz ya da bütünlük korunmaz | Aynı isimli iki sütun, UNIQUE olmayan sütuna FK |
+| warning | Çalışır ama tasarım ya da performans sorunu | PK'sız tablo, index'siz FK |
+| hint | Gözden geçirmeye değer bir kural ya da normalizasyon sorusu | phone1/phone2, karışık isimlendirme |
+
+**Index'siz FK kuralının inceliği:** (a, b) üzerindeki bir B-tree index, yalnız
+a ile yapılan aramalarda da kullanılır ama yalnız b ile yapılanlarda
+kullanılmaz. Bu yüzden kural index'in *baştaki* sütunlarına bakar. PK ve
+UNIQUE kısıtları da arka planda index oluşturduğu için onları da sayar.
+
+**Normalizasyon neden "ipucu"?** Gerçek 2NF/3NF analizi fonksiyonel
+bağımlılıkları bilmeyi gerektirir: hangi değerin hangisini belirlediği
+verinin ve alanın bilgisidir, şemada yazmaz. Araç yalnızca isimleri
+görebildiği için ihlallerle birlikte görülen isim kalıplarını arar:
+
+- **1NF:** `phone1, phone2, phone3` (tekrarlayan grup) ya da `tags`,
+  `*_ids`, `*_list` gibi tek sütunda liste saklayan metin sütunları.
+- **2NF:** Bileşik PK'lı tabloda anahtarın yalnız bir parçasına ait görünen
+  sütun. `enrollments(student_id, course_id)` içindeki `course_title`,
+  yalnızca `course_id`'ye bağlıdır; aynı dersteki her öğrenci satırında tekrar eder.
+- **3NF:** Anahtar olmayan bir FK'nın gösterdiği varlığı tarif eden sütun.
+  `orders(customer_id, customer_name)` içindeki `customer_name`, siparişe
+  değil müşteriye aittir; müşteri adı değişince her siparişin güncellenmesi gerekir.
+
+Yanlış alarm bir bakışa mal olur, kaçırılan ihlal ise güncelleme
+anomalilerine. Bu yüzden ipucu olarak göstermek doğru denge.
+
+**Performans:** Kurallar her düzenlemede yeniden çalışır. Şema değişmez
+(immutable) bir nesne olduğu için sonuç şema nesnesine göre önbelleğe
+alınır (`WeakMap`): aynı nesne aynı sonuç demektir, tuval ve panel kuralları
+iki kez çalıştırmaz.
+
+## 16. Testler
 
 `npm test` şunları doğrular:
 
@@ -186,3 +233,6 @@ karakterler) alt kümeleri yükleniyor.
 - Otomatik yerleşimde çakışan tablo olmaması
 - Proje dosyası: geçersiz JSON, yeni sürüm dosyası, kırık referans onarımı
 - SVG: özel karakterlerin kaçışı, dosya boyutu
+- Tasarım kontrolü: her kural için yakaladığı ve yakalamaması gereken
+  durumlar, hızlı düzeltmelerin sorunu gerçekten gidermesi, örnek şemanın
+  hiç uyarı üretmemesi
