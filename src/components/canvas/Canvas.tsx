@@ -23,6 +23,7 @@ import { cx } from '../../lib/cx'
 import { Button } from '../ui/controls'
 import { RelationEdge, type RelationEdgeType, RelationMarkers } from './RelationEdge'
 import { edgeSides } from '../../core/layout/edgeRouting'
+import { checkSchemaCached } from '../../core/lint'
 import { columnIdFromHandle, handleId } from './handles'
 import { TableNode, type TableNodeType } from './TableNode'
 
@@ -49,8 +50,20 @@ export function Canvas({ onAddTable }: { onAddTable: () => void }) {
    */
   const [nodes, setNodes, onNodesChange] = useNodesState<TableNodeType>([])
 
+  const focus = useUiStore((s) => s.focus)
+
   useEffect(() => {
     const fkColumnIds = [...foreignKeyColumnIds(schema)]
+    // Errors and warnings per table, for the marker in each table header.
+    const problems = new Map<string, { severity: 'error' | 'warning'; count: number }>()
+    for (const issue of checkSchemaCached(schema)) {
+      if (issue.severity === 'hint') continue
+      const current = problems.get(issue.tableId)
+      problems.set(issue.tableId, {
+        severity: current?.severity === 'error' ? 'error' : issue.severity,
+        count: (current?.count ?? 0) + 1,
+      })
+    }
     setNodes((previous) =>
       schema.tables.map((table) => ({
         // Keeping the previous node preserves its measured size, so nothing flickers.
@@ -58,11 +71,16 @@ export function Canvas({ onAddTable }: { onAddTable: () => void }) {
         id: table.id,
         type: 'table' as const,
         position: table.position,
-        data: { table, fkColumnIds },
+        data: {
+          table,
+          fkColumnIds,
+          highlightColumnIds: focus?.tableId === table.id ? focus.columnIds : [],
+          problem: problems.get(table.id) ?? null,
+        },
         selected: selection?.type === 'table' && selection.id === table.id,
       })),
     )
-  }, [schema, selection, setNodes])
+  }, [schema, selection, focus, setNodes])
 
   const edges = useMemo<RelationEdgeType[]>(() => {
     // Live node positions, so lines follow a table while it is being dragged.

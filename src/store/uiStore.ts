@@ -3,7 +3,14 @@ import { persist } from 'zustand/middleware'
 import type { DialectId } from '../core/sql/generator'
 
 export type Selection = { type: 'table' | 'relation'; id: string } | null
-export type DockTab = 'design' | 'sql'
+export type DockTab = 'design' | 'sql' | 'checks'
+
+/** The issue the user clicked in the Checks panel, and what it points at. */
+export interface Focus {
+  issueId: string
+  tableId: string
+  columnIds: string[]
+}
 
 /** A connection the user just drew, waiting for the relation dialog to confirm it. */
 export interface PendingConnection {
@@ -19,12 +26,15 @@ interface UiState {
   pendingConnection: PendingConnection | null
   /** The import dialog, optionally pre-filled with the text of an opened .sql file. */
   importDialog: { initialSql: string } | null
+  focus: Focus | null
   setTheme: (theme: 'light' | 'dark') => void
   setDialect: (dialect: DialectId) => void
   setDockTab: (tab: DockTab) => void
   select: (selection: Selection) => void
   setPendingConnection: (pending: PendingConnection | null) => void
   setImportDialog: (dialog: { initialSql: string } | null) => void
+  /** Selects the issue's table and highlights its columns, without leaving the Checks tab. */
+  focusIssue: (focus: Focus) => void
 }
 
 /**
@@ -41,10 +51,13 @@ export const useUiStore = create<UiState>()(
       selection: null,
       pendingConnection: null,
       importDialog: null,
+      focus: null,
       setTheme: (theme) => set({ theme }),
       setDialect: (dialect) => set({ dialect }),
       setDockTab: (dockTab) => set({ dockTab }),
-      select: (selection) => set({ selection }),
+      // Any other selection ends the highlight of a clicked issue.
+      select: (selection) => set({ selection, focus: null }),
+      focusIssue: (focus) => set({ focus, selection: { type: 'table', id: focus.tableId } }),
       setPendingConnection: (pendingConnection) => set({ pendingConnection }),
       setImportDialog: (importDialog) => set({ importDialog }),
     }),

@@ -1,7 +1,9 @@
 import { MousePointerClick } from 'lucide-react'
+import { checkSchemaCached } from '../../core/lint'
 import { useSchemaStore } from '../../store/schemaStore'
 import { type DockTab, useUiStore } from '../../store/uiStore'
 import { cx } from '../../lib/cx'
+import { ChecksPanel } from './ChecksPanel'
 import { RelationEditor } from './RelationEditor'
 import { SqlPanel } from './SqlPanel'
 import { TableEditor } from './TableEditor'
@@ -9,7 +11,25 @@ import { TableEditor } from './TableEditor'
 const TABS: { id: DockTab; label: string }[] = [
   { id: 'design', label: 'Design' },
   { id: 'sql', label: 'SQL' },
+  { id: 'checks', label: 'Checks' },
 ]
+
+/** Errors and warnings; hints are left out of the badge so it is not always lit. */
+function ChecksBadge() {
+  const issues = useSchemaStore((s) => checkSchemaCached(s.schema))
+  const errors = issues.filter((i) => i.severity === 'error').length
+  const count = errors + issues.filter((i) => i.severity === 'warning').length
+  if (count === 0) return null
+  return (
+    <span
+      className="ml-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-semibold text-white"
+      style={{ background: errors > 0 ? 'var(--danger)' : 'var(--thread-2)' }}
+      aria-label={`${count} problem${count === 1 ? '' : 's'}`}
+    >
+      {count}
+    </span>
+  )
+}
 
 function DesignTab() {
   const schema = useSchemaStore((s) => s.schema)
@@ -58,11 +78,12 @@ export function Dock() {
             )}
           >
             {t.label}
+            {t.id === 'checks' && <ChecksBadge />}
           </button>
         ))}
       </div>
       <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto">
-        {tab === 'design' ? <DesignTab /> : <SqlPanel />}
+        {tab === 'design' ? <DesignTab /> : tab === 'sql' ? <SqlPanel /> : <ChecksPanel />}
       </div>
     </aside>
   )
