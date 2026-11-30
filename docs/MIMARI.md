@@ -221,7 +221,73 @@ anomalilerine. Bu yüzden ipucu olarak göstermek doğru denge.
 alınır (`WeakMap`): aynı nesne aynı sonuç demektir, tuval ve panel kuralları
 iki kez çalıştırmaz.
 
-## 16. Testler
+## 16. Doğal dilden şema (`src/core/ai/`)
+
+```
+açıklama ─► prompt.ts ─► client.ts ─► Claude API ─► proposal.ts ─► Schema ─► dagre
+            kurallar     fetch +       (strict       doğrula,       tasarım
+            + mevcut     hata          araç          isim → id,     kontrolünden
+            şema (SQL)   eşleme        çağrısı)      FK tipi, index geçer
+```
+
+**Temel ilke: yapay zekâ önerir, kod karar verir.** Claude'un çıktısı doğrudan
+şemaya yazılmaz. Önce şekli doğrulanır, sonra sıradan ve test edilmiş kod
+onu modele çevirir: ilişkilerin gerçekten var olan sütunlara gittiği kontrol
+edilir, FK sütunları başvurdukları anahtarın tipini alır, her FK'ya index
+eklenir, NOT NULL bir FK'da `SET NULL` seçilmişse `NO ACTION`'a çevrilir.
+Böylece üretilen şema, elle çizilmiş bir şemayla aynı tasarım kontrolünden
+uyarısız geçer.
+
+**Yapılandırılmış çıktı (tool use):** Claude'dan serbest metin değil,
+`propose_schema` adlı bir aracı çağırması istenir. Aracın JSON şeması
+`strict: true` ile gönderilir; API, araç girdisinin bu şemaya birebir
+uymasını garanti eder. Şema bilinçli olarak sade tutuldu:
+
+- Her alan zorunlu, birleşik (union) tip yok. Strict modun isteğe bağlı ve
+  birleşik parametre sayısı için sınırları var; "kullanılmıyorsa 0" kuralı
+  modele aynı derecede açık.
+- Tablolar ve sütunlar id ile değil isimle anılır. Model isimlerde iyidir;
+  id üretmeyi koda bırakmak hata payını sıfırlar.
+- N-N ilişki seçeneği yok. Model ara tabloyu kendisi yazar, böylece her
+  öneri olduğu haliyle geçerli SQL'e dönüşür.
+
+**Neden `tool_choice: auto`?** Belgelere göre Sonnet 5.5 ve Opus 5.5, aracı
+zorla çağırtmayı (`tool_choice: tool`) 400 hatasıyla reddediyor. Önerilen yol
+`auto` ile strict araç kullanmak. Sistem istemi (prompt) aracın çağrılmasını
+ister. Model yine de araç yerine metinle yanıt verirse (çoğunlukla bir soru
+sormak için), bu metin kullanıcıya gösterilir.
+
+**Mevcut şemayı genişletme:** Mevcut şema modele PostgreSQL DDL olarak
+gönderilir: kısa ve modelin çok iyi okuduğu bir biçim. Modelden yalnızca yeni
+tabloları ve onlardan çıkan ilişkileri döndürmesi istenir. Dönüştürücü
+isimleri önce yeni tablolarda, sonra mevcut tablolarda arar. Yalnızca yeni
+tablolar yerleştirilir, kullanıcının elle dizdiği tablolar yerinden oynamaz.
+
+**Tarayıcıdan doğrudan çağrı ve anahtar güvenliği:** Backend olmadığı için
+istek tarayıcıdan `api.anthropic.com`'a gider. API bunu yalnızca
+`anthropic-dangerous-direct-browser-access` başlığıyla kabul eder. Adındaki
+"dangerous", tarayıcıdaki bir anahtarın o sayfadaki her script tarafından
+okunabileceğini hatırlatır. Kullanıcının kendi anahtarını getirdiği (BYOK),
+üçüncü taraf script içermeyen statik bir sitede bu kabul edilebilir bir
+ödünleşim. Anahtar projeden ayrı bir localStorage kaydında durur; dışa
+aktarılan dosyaya ve geri alma geçmişine girmez. Reddedilen anahtar otomatik
+silinir. Ekip kullanımı için doğru çözüm, istekleri küçük bir sunucu
+üzerinden geçirmek olurdu.
+
+**Hata yönetimi:** Her HTTP durumu (401, 403, 429, 529, 400...) ve her
+`stop_reason` (`refusal`, `max_tokens`) kullanıcıya ne olduğunu ve ne
+yapacağını söyleyen bir mesaja çevrilir. 400 hatalarında, örneğin kredi
+bakiyesi yetersizse, API'nin kendi mesajı gösterilir. İstek her an iptal
+edilebilir (`AbortController`).
+
+**Nasıl test edildi?** Gerçek API'ye çağrı yapılmadı (anahtar gerektirir).
+`fetch` dışarıdan verilebildiği için testler API'yi taklit eder: başarılı
+yanıt, her hata kodu, ret, kesilme, iptal ve aracı çağırmadan verilen
+yanıt. Diyalogun tamamı da tarayıcıda, araya giren sahte bir API ile
+(CORS ön kontrolü dahil) uçtan uca denendi. İstek biçimi Anthropic'in
+güncel belgelerine göre kuruldu.
+
+## 17. Testler
 
 `npm test` şunları doğrular:
 
@@ -236,3 +302,6 @@ iki kez çalıştırmaz.
 - Tasarım kontrolü: her kural için yakaladığı ve yakalamaması gereken
   durumlar, hızlı düzeltmelerin sorunu gerçekten gidermesi, örnek şemanın
   hiç uyarı üretmemesi
+- Claude API: istek başlıkları ve gövdesi, her hata durumu, iptal; öneriden
+  şemaya dönüşüm, mevcut şemayı genişletme, üretilen şemanın tasarım
+  kontrolünden uyarısız geçmesi

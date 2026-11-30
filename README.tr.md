@@ -10,7 +10,7 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
 
 [English README](README.md)
 
-## Özellikler (v0.3)
+## Özellikler (v0.4)
 
 - **Görsel ER editörü:** tablo ekleme, sütun tanımlama (isim, tip, PK, NOT NULL,
   UNIQUE, otomatik artan, varsayılan değer), sürükle-bırak.
@@ -29,6 +29,10 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
   index'siz foreign key, tip uyuşmazlığı, tutarsız isimlendirme ve
   normalizasyon ipuçları (1NF, 2NF, 3NF). Uyarıya tıklayınca ilgili tablo ve
   sütunlar vurgulanır, nedeni açıklanır, uygunsa tek tıkla düzeltilir.
+- **Doğal dilden şema:** "kütüphane ödünç alma sistemi" yazın, Claude
+  tabloları, anahtarları ve ilişkileri önersin; mevcut şemayı genişletmesini
+  de isteyebilirsiniz. Kendi Claude API anahtarınızla çalışır; anahtar yalnızca
+  tarayıcınızda saklanır. Anahtar yoksa özellik kapalıdır, gerisi aynen çalışır.
 - **Otomatik düzen:** tek tıkla tabloları çizgiler en az kesişecek şekilde dizer.
 - Geri al / yinele, otomatik kayıt, açık ve koyu tema.
 
@@ -55,7 +59,7 @@ Mimari kararların Türkçe anlatımı: [docs/MIMARI.md](docs/MIMARI.md).
 - [x] SQL'den diyagram (CREATE TABLE yapıştırma)
 - [x] JSON içe/dışa aktarma, PNG ve SVG
 - [x] Tasarım kontrolü: PK'sız tablo, index'siz FK, isimlendirme, normalizasyon ipuçları
-- [ ] Doğal dilden şema (Claude API, kullanıcının kendi anahtarıyla)
+- [x] Doğal dilden şema (Claude API, kullanıcının kendi anahtarıyla)
 - [ ] Örnek şemalar ve tablet düzeni
 
 ## Lisans

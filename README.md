@@ -11,7 +11,7 @@ No backend, no account: your schema is saved in your own browser.
 
 ## Features
 
-Working today (v0.3):
+Working today (v0.4):
 
 - **Visual ER editor.** Add tables, define columns (name, type, primary key,
   NOT NULL, UNIQUE, auto-increment, default value) and drag tables around.
@@ -43,6 +43,12 @@ Working today (v0.3):
 
   Clicking an issue pans to the table and highlights the columns involved,
   explains why it matters, and offers a one-click fix where there is a safe one.
+- **Describe a system in plain language.** Type "a library lending
+  system" and Claude proposes the tables, keys and relations, with a short
+  note on the design decisions. It can also extend the current schema ("let
+  students review courses"). Uses your own Claude API key, which is stored
+  only in your browser; without a key the feature stays off and nothing
+  else changes.
 - **Tidy up.** One click re-arranges all tables so lines cross as little as possible.
 - **Undo and redo**, autosave to `localStorage`, light and dark themes.
 
@@ -107,6 +113,7 @@ src/
 │   ├── sql/generator/    Shared generator + one file per SQL dialect
 │   ├── sql/parser/       SQL import: lexer, T-SQL translation, AST -> Schema
 │   ├── lint/             Design checks: one pure function per rule
+│   ├── ai/               Claude API client, prompt, proposal -> schema
 │   ├── layout/           Automatic layout and shared table geometry
 │   ├── export/           Schema -> standalone SVG drawing
 │   └── io/               The .schemaloom.json file format
@@ -137,7 +144,13 @@ Three decisions shape the code:
    `(schema) => Issue[]`, listed in one registry. A rule is added by writing
    one function and its tests; the panel, the badges on tables and the
    quick fixes pick it up without changes.
-6. **Working around a library gap.** node-sql-parser's SQL Server grammar
+6. **The AI suggests, the app decides.** Claude returns a proposal through a
+   strict tool schema (tables and columns by name, every field required),
+   which is validated and then converted by ordinary code: references are
+   checked, foreign key types aligned, indexes added. The result passes the
+   same design checks as hand-made schemas, and the conversion is unit
+   tested without any network calls.
+7. **Working around a library gap.** node-sql-parser's SQL Server grammar
    cannot read foreign keys at all. Instead of dropping SQL Server import,
    a small token-aware translator (`tsql.ts`) rewrites the few T-SQL
    differences (brackets, `IDENTITY`, `NVARCHAR`...) and reuses the
@@ -152,8 +165,24 @@ A longer write-up in Turkish is in [docs/MIMARI.md](docs/MIMARI.md).
 - [x] Import: paste `CREATE TABLE` SQL and get the diagram
 - [x] JSON import/export, PNG and SVG export
 - [x] Design checks: missing primary keys, unindexed foreign keys, naming, normalization hints
-- [ ] Describe a system in plain language and get a schema (Claude API, bring your own key)
+- [x] Describe a system in plain language and get a schema (Claude API, bring your own key)
 - [ ] Example gallery (library, e-commerce, school), tablet layout polish
+
+## Privacy and the API key
+
+The plain-language feature calls the Claude Messages API directly from your
+browser with a key you provide. The key is kept in `localStorage` under its
+own entry: it is never part of a saved project file, never sent anywhere but
+`api.anthropic.com`, and can be removed from the dialog at any time.
+Browser-stored keys can be read by scripts on the same page, which is why
+the API requires an explicit opt-in header for this. For a personal key in
+a static site with no third-party scripts, that is an acceptable trade-off;
+a team deployment should route requests through a small server instead.
+
+The client is covered by tests that stand in for the API (success, every
+error status, refusal, truncation, cancellation, a reply without a schema),
+and the full dialog flow was exercised in a browser against an intercepted
+API. Calls against the live API need a key and are not part of the test suite.
 
 ## License
 
