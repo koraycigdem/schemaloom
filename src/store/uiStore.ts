@@ -17,11 +17,14 @@ interface UiState {
   dockTab: DockTab
   selection: Selection
   pendingConnection: PendingConnection | null
+  /** The import dialog, optionally pre-filled with the text of an opened .sql file. */
+  importDialog: { initialSql: string } | null
   setTheme: (theme: 'light' | 'dark') => void
   setDialect: (dialect: DialectId) => void
   setDockTab: (tab: DockTab) => void
   select: (selection: Selection) => void
   setPendingConnection: (pending: PendingConnection | null) => void
+  setImportDialog: (dialog: { initialSql: string } | null) => void
 }
 
 /**
@@ -37,11 +40,13 @@ export const useUiStore = create<UiState>()(
       dockTab: 'sql',
       selection: null,
       pendingConnection: null,
+      importDialog: null,
       setTheme: (theme) => set({ theme }),
       setDialect: (dialect) => set({ dialect }),
       setDockTab: (dockTab) => set({ dockTab }),
       select: (selection) => set({ selection }),
       setPendingConnection: (pendingConnection) => set({ pendingConnection }),
+      setImportDialog: (importDialog) => set({ importDialog }),
     }),
     {
       name: 'schemaloom:ui',

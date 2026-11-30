@@ -2,9 +2,11 @@ import { ReactFlowProvider, useReactFlow } from '@xyflow/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { Canvas } from './components/canvas/Canvas'
 import { TABLE_NODE_WIDTH } from './components/canvas/handles'
+import { ImportSqlDialog } from './components/dialogs/ImportSqlDialog'
 import { RelationDialog } from './components/dialogs/RelationDialog'
 import { Toolbar } from './components/layout/Toolbar'
 import { Dock } from './components/panels/Dock'
+import { Toasts } from './components/ui/Toasts'
 import { addTable } from './core/model/operations'
 import { redo, undo, useSchemaStore } from './store/schemaStore'
 import { useUiStore } from './store/uiStore'
@@ -12,8 +14,14 @@ import { useUiStore } from './store/uiStore'
 function Workspace() {
   const theme = useUiStore((s) => s.theme)
   const pending = useUiStore((s) => s.pendingConnection)
+  const importDialog = useUiStore((s) => s.importDialog)
   const canvasRef = useRef<HTMLDivElement>(null)
-  const { screenToFlowPosition } = useReactFlow()
+  const { screenToFlowPosition, fitView } = useReactFlow()
+
+  /** Zooms to show every table, once React Flow has rendered the new layout. */
+  const fitDiagram = useCallback(() => {
+    setTimeout(() => void fitView({ padding: 0.15, maxZoom: 1, duration: 300 }), 50)
+  }, [fitView])
 
   // The theme is a class on <html> so that plain CSS variables can switch with it.
   useEffect(() => {
@@ -54,7 +62,7 @@ function Workspace() {
 
   return (
     <div className="flex h-full flex-col">
-      <Toolbar onAddTable={handleAddTable} />
+      <Toolbar onAddTable={handleAddTable} fitDiagram={fitDiagram} />
       <div className="flex min-h-0 flex-1">
         <main ref={canvasRef} className="min-w-0 flex-1">
           <Canvas onAddTable={handleAddTable} />
@@ -68,6 +76,10 @@ function Workspace() {
           pending={pending}
         />
       )}
+      {importDialog && (
+        <ImportSqlDialog initialSql={importDialog.initialSql} onImported={fitDiagram} />
+      )}
+      <Toasts />
     </div>
   )
 }

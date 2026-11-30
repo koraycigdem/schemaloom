@@ -1,8 +1,28 @@
-import { Moon, Plus, Redo2, Sun, Undo2 } from 'lucide-react'
+import { useReactFlow } from '@xyflow/react'
+import {
+  FileCode2,
+  FileJson,
+  FilePlus2,
+  FolderOpen,
+  ImageDown,
+  LayoutGrid,
+  Moon,
+  Plus,
+  Redo2,
+  Sun,
+  Undo2,
+} from 'lucide-react'
 import { useStore } from 'zustand'
+import { parseProject, ProjectFileError, serializeProject } from '../../core/io/projectFile'
+import { emptySchema } from '../../core/model/operations'
+import { downloadText, downloadUrl, fileSlug, pickTextFile } from '../../lib/download'
+import { schemaToSvg } from '../../core/export/svg'
+import { currentPalette, exportPng } from '../../lib/exportImage'
 import { redo, undo, useSchemaStore } from '../../store/schemaStore'
+import { toast, toastError } from '../../store/toastStore'
 import { useUiStore } from '../../store/uiStore'
 import { Button, IconButton } from '../ui/controls'
+import { Menu } from '../ui/Menu'
 
 function Logo() {
   // Three warp threads crossed by two coloured weft threads: a loom, and also a table grid.
@@ -18,20 +38,98 @@ function Logo() {
   )
 }
 
-export function Toolbar({ onAddTable }: { onAddTable: () => void }) {
+export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fitDiagram: () => void }) {
   const name = useSchemaStore((s) => s.schema.name)
   const apply = useSchemaStore((s) => s.apply)
   const theme = useUiStore((s) => s.theme)
   const setTheme = useUiStore((s) => s.setTheme)
+  const select = useUiStore((s) => s.select)
+  const openImport = useUiStore((s) => s.setImportDialog)
+  const { getNodes } = useReactFlow()
   // Subscribing to the history store keeps the undo/redo buttons' disabled state live.
   const canUndo = useStore(useSchemaStore.temporal, (s) => s.pastStates.length > 0)
   const canRedo = useStore(useSchemaStore.temporal, (s) => s.futureStates.length > 0)
 
+  const slug = () => fileSlug(useSchemaStore.getState().schema.name)
+
+  const openProject = async () => {
+    const file = await pickTextFile('.json,application/json')
+    if (!file) return
+    try {
+      const { schema, repaired } = parseProject(file.text)
+      apply(() => schema)
+      select(null)
+      fitDiagram()
+      toast(
+        repaired > 0
+          ? `Opened ${file.name}. Removed ${repaired} broken reference${repaired === 1 ? '' : 's'}.`
+          : `Opened ${file.name}.`,
+      )
+    } catch (e) {
+      toastError(e instanceof ProjectFileError ? e.message : 'This file could not be opened.')
+    }
+  }
+
+  const saveProject = () => {
+    const filename = `${slug()}.schemaloom.json`
+    downloadText(filename, serializeProject(useSchemaStore.getState().schema), 'application/json')
+    toast(`Saved ${filename}.`)
+  }
+
+  const exportImage = async (format: 'png' | 'svg') => {
+    try {
+      if (format === 'png') {
+        downloadUrl(`${slug()}.png`, await exportPng(getNodes()))
+      } else {
+        const svg = schemaToSvg(useSchemaStore.getState().schema, currentPalette())
+        downloadText(`${slug()}.svg`, svg, 'image/svg+xml')
+      }
+    } catch (e) {
+      toastError(e instanceof Error ? e.message : 'The image could not be created.')
+    }
+  }
+
+  const tidyUp = async () => {
+    // The layout engine (dagre) is loaded the first time it is needed.
+    const { layoutSchema } = await import('../../core/layout/autoLayout')
+    apply(layoutSchema)
+    fitDiagram()
+  }
+
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
+    <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-line bg-surface px-3">
       <Logo />
-      <span className="text-[15px] font-semibold tracking-tight max-md:hidden">SchemaLoom</span>
-      <span className="mx-1 h-5 w-px bg-line max-md:hidden" />
+      <span className="ml-0.5 text-[15px] font-semibold tracking-tight max-md:hidden">SchemaLoom</span>
+      <span className="mx-1.5 h-5 w-px bg-line max-md:hidden" />
+      <Menu
+        label="File"
+        items={[
+          {
+            label: 'New empty schema',
+            icon: <FilePlus2 size={15} />,
+            onSelect: () => {
+              apply(() => emptySchema())
+              select(null)
+              toast('Started a new schema. Ctrl+Z brings the old one back.')
+            },
+          },
+          { label: 'Open project…', icon: <FolderOpen size={15} />, onSelect: openProject },
+          { label: 'Save project', icon: <FileJson size={15} />, onSelect: saveProject },
+          {
+            label: 'Import SQL…',
+            icon: <FileCode2 size={15} />,
+            onSelect: () => openImport({ initialSql: '' }),
+            separated: true,
+          },
+          {
+            label: 'Export as PNG',
+            icon: <ImageDown size={15} />,
+            onSelect: () => exportImage('png'),
+            separated: true,
+          },
+          { label: 'Export as SVG', icon: <ImageDown size={15} />, onSelect: () => exportImage('svg') },
+        ]}
+      />
       <input
         aria-label="Schema name"
         className="h-8 w-44 min-w-0 rounded-md border border-transparent bg-transparent px-2 text-[13px] font-medium hover:border-line focus:border-accent focus:outline-none"
@@ -41,6 +139,10 @@ export function Toolbar({ onAddTable }: { onAddTable: () => void }) {
       />
 
       <div className="ml-auto flex items-center gap-1">
+        <IconButton label="Tidy up the layout" onClick={tidyUp}>
+          <LayoutGrid size={16} />
+        </IconButton>
+        <span className="mx-1 h-5 w-px bg-line" />
         <IconButton label="Undo (Ctrl+Z)" disabled={!canUndo} onClick={undo}>
           <Undo2 size={16} />
         </IconButton>
