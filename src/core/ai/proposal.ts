@@ -46,6 +46,23 @@ export interface Proposal {
   notes: string
 }
 
+/** Builds a proposal column with every field filled in, as Claude returns them. */
+export function proposalColumn(name: string, patch: Partial<ProposalColumn> = {}): ProposalColumn {
+  return {
+    name,
+    type: 'integer',
+    length: 0,
+    precision: 0,
+    scale: 0,
+    primary_key: false,
+    nullable: false,
+    unique: false,
+    auto_increment: false,
+    default: '',
+    ...patch,
+  }
+}
+
 const str = (description: string) => ({ type: 'string', description })
 const int = (description: string) => ({ type: 'integer', description })
 const bool = (description: string) => ({ type: 'boolean', description })

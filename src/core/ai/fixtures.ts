@@ -1,21 +1,7 @@
-import type { Proposal, ProposalColumn } from './proposal'
+import { type Proposal, proposalColumn } from './proposal'
 
-/** Builds a column the way Claude fills one in: every field present. */
-export function pc(name: string, patch: Partial<ProposalColumn> = {}): ProposalColumn {
-  return {
-    name,
-    type: 'integer',
-    length: 0,
-    precision: 0,
-    scale: 0,
-    primary_key: false,
-    nullable: false,
-    unique: false,
-    auto_increment: false,
-    default: '',
-    ...patch,
-  }
-}
+/** Shorthand used by the tests and examples. */
+export const pc = proposalColumn
 
 const id = () => pc('id', { primary_key: true, auto_increment: true })
 
