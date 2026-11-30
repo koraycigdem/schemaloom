@@ -10,6 +10,7 @@ import { Dock } from './components/panels/Dock'
 import { Toasts } from './components/ui/Toasts'
 import { addTable } from './core/model/operations'
 import { redo, undo, useSchemaStore } from './store/schemaStore'
+import { openExample, saveProject } from './lib/projectActions'
 import { useUiStore } from './store/uiStore'
 
 function Workspace() {
@@ -30,10 +31,17 @@ function Workspace() {
     document.documentElement.classList.toggle('dark', theme === 'dark')
   }, [theme])
 
-  // Global undo/redo, except while typing: inputs keep their own native undo.
+  // Global shortcuts. Ctrl+Z / Ctrl+Shift+Z undo and redo, except while
+  // typing, where inputs keep their own native undo. Ctrl+S saves the project.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return
+      if (!(e.ctrlKey || e.metaKey)) return
+      if (e.key.toLowerCase() === 's') {
+        e.preventDefault() // instead of the browser's "save page as"
+        saveProject()
+        return
+      }
+      if (e.key.toLowerCase() !== 'z') return
       if ((e.target as HTMLElement).closest('input, textarea, select')) return
       e.preventDefault()
       if (e.shiftKey) redo()
@@ -65,9 +73,9 @@ function Workspace() {
   return (
     <div className="flex h-full flex-col">
       <Toolbar onAddTable={handleAddTable} fitDiagram={fitDiagram} />
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <main ref={canvasRef} className="min-w-0 flex-1">
-          <Canvas onAddTable={handleAddTable} />
+          <Canvas onAddTable={handleAddTable} onOpenExample={(id) => openExample(id, fitDiagram)} />
         </main>
         <Dock />
       </div>

@@ -30,7 +30,9 @@ function TableNodeComponent({ data, selected }: NodeProps<TableNodeType>) {
   const thread = `var(--thread-${table.color})`
 
   return (
+    // translate="no": browser translation must not rename tables, columns or types.
     <div
+      translate="no"
       className={cx(
         'rounded-lg border bg-surface shadow-[0_1px_2px_rgb(15_25_40/0.08),0_6px_16px_-8px_rgb(15_25_40/0.25)] transition-shadow',
         selected ? 'border-accent ring-2 ring-accent/30' : 'border-line',

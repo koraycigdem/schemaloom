@@ -23,6 +23,22 @@ const CATEGORY_LABELS: Record<Issue['category'], string> = {
 }
 
 /**
+ * Issue messages quote names: "orders", "customer_id". The sentence may be
+ * translated by the browser, but the quoted names must stay as they are.
+ */
+function ProtectNames({ text }: { text: string }) {
+  return text.split(/("[^"]*")/).map((part, i) =>
+    part.startsWith('"') ? (
+      <span key={i} translate="no">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+}
+
+/**
  * The design checks, re-run on every edit. Clicking an issue selects its
  * table, pans the canvas to it and highlights the columns involved; the
  * explanation and the quick fix, if there is one, unfold underneath.
@@ -125,10 +141,14 @@ export function ChecksPanel() {
               >
                 <SeverityIcon severity={issue.severity} size={15} className="mt-0.5 shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] leading-snug">{issue.message}</span>
+                  <span className="block text-[13px] leading-snug">
+                    <ProtectNames text={issue.message} />
+                  </span>
                   <span className="mt-1 block text-xs text-muted">
                     {CATEGORY_LABELS[issue.category]} in{' '}
-                    <span className="font-mono">{tableName(issue.tableId)}</span>
+                    <span translate="no" className="font-mono">
+                      {tableName(issue.tableId)}
+                    </span>
                   </span>
                 </span>
               </button>

@@ -5,7 +5,10 @@ import {
   FilePlus2,
   FolderOpen,
   ImageDown,
+  BookOpen,
   LayoutGrid,
+  PanelRightClose,
+  PanelRightOpen,
   MessageSquareText,
   Moon,
   Plus,
@@ -14,11 +17,13 @@ import {
   Undo2,
 } from 'lucide-react'
 import { useStore } from 'zustand'
-import { parseProject, ProjectFileError, serializeProject } from '../../core/io/projectFile'
+import { parseProject, ProjectFileError } from '../../core/io/projectFile'
 import { emptySchema } from '../../core/model/operations'
 import { downloadText, downloadUrl, fileSlug, pickTextFile } from '../../lib/download'
 import { schemaToSvg } from '../../core/export/svg'
 import { currentPalette, exportPng } from '../../lib/exportImage'
+import { openExample, saveProject } from '../../lib/projectActions'
+import { EXAMPLES } from '../../examples'
 import { redo, undo, useSchemaStore } from '../../store/schemaStore'
 import { toast, toastError } from '../../store/toastStore'
 import { useUiStore } from '../../store/uiStore'
@@ -47,6 +52,8 @@ export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fi
   const select = useUiStore((s) => s.select)
   const openImport = useUiStore((s) => s.setImportDialog)
   const openGenerate = useUiStore((s) => s.setGenerateOpen)
+  const dockOpen = useUiStore((s) => s.dockOpen)
+  const setDockOpen = useUiStore((s) => s.setDockOpen)
   const { getNodes } = useReactFlow()
   // Subscribing to the history store keeps the undo/redo buttons' disabled state live.
   const canUndo = useStore(useSchemaStore.temporal, (s) => s.pastStates.length > 0)
@@ -70,12 +77,6 @@ export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fi
     } catch (e) {
       toastError(e instanceof ProjectFileError ? e.message : 'This file could not be opened.')
     }
-  }
-
-  const saveProject = () => {
-    const filename = `${slug()}.schemaloom.json`
-    downloadText(filename, serializeProject(useSchemaStore.getState().schema), 'application/json')
-    toast(`Saved ${filename}.`)
   }
 
   const exportImage = async (format: 'png' | 'svg') => {
@@ -130,11 +131,17 @@ export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fi
             separated: true,
           },
           { label: 'Export as SVG', icon: <ImageDown size={15} />, onSelect: () => exportImage('svg') },
+          ...EXAMPLES.map((example, i) => ({
+            label: `Example: ${example.label}`,
+            icon: <BookOpen size={15} />,
+            separated: i === 0,
+            onSelect: () => openExample(example.id, fitDiagram),
+          })),
         ]}
       />
       <input
         aria-label="Schema name"
-        className="h-8 w-44 min-w-0 rounded-md border border-transparent bg-transparent px-2 text-[13px] font-medium hover:border-line focus:border-accent focus:outline-none"
+        className="h-8 w-44 min-w-0 rounded-md max-sm:hidden border border-transparent bg-transparent px-2 text-[13px] font-medium hover:border-line focus:border-accent focus:outline-none"
         value={name}
         spellCheck={false}
         onChange={(e) => apply((s) => ({ ...s, name: e.target.value }))}
@@ -156,6 +163,12 @@ export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fi
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </IconButton>
+        <IconButton
+          label={dockOpen ? 'Hide the side panel' : 'Show the side panel'}
+          onClick={() => setDockOpen(!dockOpen)}
+        >
+          {dockOpen ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}
         </IconButton>
         <Button className="ml-1" onClick={() => openGenerate(true)} title="Describe a system and let Claude propose the tables">
           <MessageSquareText size={15} /> <span className="max-lg:hidden">Describe</span>

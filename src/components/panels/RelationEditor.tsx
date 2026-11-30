@@ -28,7 +28,7 @@ export function RelationEditor({ relation }: { relation: Relation }) {
     <div className="space-y-5 p-3">
       <section>
         <h3 className="mb-1 text-[13px] font-semibold">Relation</h3>
-        <p className="font-mono text-xs leading-relaxed">
+        <p translate="no" className="font-mono text-xs leading-relaxed">
           {from.name}.{names(from, relation.from.columnIds)}
           <span className="text-muted"> {isManyToMany ? '↔' : 'references'} </span>
           {to.name}.{names(to, relation.to.columnIds)}

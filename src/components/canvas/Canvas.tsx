@@ -17,6 +17,7 @@ import {
   removeTable,
   updateTable,
 } from '../../core/model/operations'
+import { EXAMPLES } from '../../examples'
 import { useSchemaStore } from '../../store/schemaStore'
 import { useUiStore } from '../../store/uiStore'
 import { cx } from '../../lib/cx'
@@ -31,7 +32,13 @@ import { TableNode, type TableNodeType } from './TableNode'
 const nodeTypes = { table: TableNode }
 const edgeTypes = { relation: RelationEdge }
 
-export function Canvas({ onAddTable }: { onAddTable: () => void }) {
+export function Canvas({
+  onAddTable,
+  onOpenExample,
+}: {
+  onAddTable: () => void
+  onOpenExample: (id: string) => void
+}) {
   const schema = useSchemaStore((s) => s.schema)
   const apply = useSchemaStore((s) => s.apply)
   const theme = useUiStore((s) => s.theme)
@@ -133,6 +140,8 @@ export function Canvas({ onAddTable }: { onAddTable: () => void }) {
         connectionMode={ConnectionMode.Loose}
         onNodesChange={onNodesChange}
         onConnect={onConnect}
+        // Both keys delete the selection; keyboards differ in which one people reach for.
+        deleteKeyCode={['Backspace', 'Delete']}
         onConnectStart={() => setConnecting(true)}
         onConnectEnd={() => setConnecting(false)}
         isValidConnection={(c) =>
@@ -181,15 +190,29 @@ export function Canvas({ onAddTable }: { onAddTable: () => void }) {
       </ReactFlow>
 
       {schema.tables.length === 0 && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center">
-          <div className="pointer-events-auto max-w-xs text-center">
+        <div className="pointer-events-none absolute inset-0 grid place-items-center p-6">
+          <div className="pointer-events-auto max-w-sm text-center">
             <h2 className="text-lg font-semibold">Start with a table</h2>
             <p className="mt-1 mb-4 text-muted">
-              Add your first table, then drag from one column to another to relate them.
+              Add your first table, then drag from one column to another to relate them. Or open
+              an example to see how a finished schema looks.
             </p>
             <Button variant="primary" onClick={onAddTable}>
               <Plus size={15} /> Add table
             </Button>
+            <div className="mt-4 flex flex-wrap justify-center gap-1.5">
+              {EXAMPLES.map((example) => (
+                <button
+                  key={example.id}
+                  type="button"
+                  title={example.description}
+                  onClick={() => onOpenExample(example.id)}
+                  className="rounded-full border border-line bg-surface px-3 py-1 text-[13px] text-muted hover:border-muted/60 hover:text-ink"
+                >
+                  {example.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}

@@ -49,7 +49,7 @@ export function SqlPanel() {
           </Button>
         </div>
       </div>
-      <pre className="flex-1 overflow-auto p-4 font-mono text-[12.5px] leading-[1.65]">
+      <pre translate="no" className="flex-1 overflow-auto p-4 font-mono text-[12.5px] leading-[1.65]">
         <code dangerouslySetInnerHTML={{ __html: html }} />
       </pre>
     </div>

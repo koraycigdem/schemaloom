@@ -273,7 +273,7 @@ function RelationsSection({ table }: { table: Table }) {
                 onClick={() => select({ type: 'relation', id: r.id })}
                 className="flex w-full items-center gap-2 rounded-md border border-line bg-surface px-2 py-1.5 text-left font-mono text-xs hover:border-muted/60"
               >
-                <span className="truncate">
+                <span translate="no" className="truncate">
                   {columnName(r.from.tableId, r.from.columnIds[0])} →{' '}
                   {columnName(r.to.tableId, r.to.columnIds[0])}
                 </span>

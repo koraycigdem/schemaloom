@@ -59,9 +59,12 @@ function DesignTab() {
 export function Dock() {
   const tab = useUiStore((s) => s.dockTab)
   const setTab = useUiStore((s) => s.setDockTab)
+  const open = useUiStore((s) => s.dockOpen)
+  if (!open) return null
 
   return (
-    <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-raised xl:w-[440px]">
+    // Beside the canvas on wide screens; on narrow ones it floats over the canvas's right edge.
+    <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-raised max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-30 max-lg:w-[min(380px,92vw)] max-lg:shadow-2xl xl:w-[440px]">
       <div role="tablist" aria-label="Side panel" className="flex border-b border-line bg-surface px-1">
         {TABS.map((t) => (
           <button

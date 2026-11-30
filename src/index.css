@@ -128,6 +128,12 @@ body {
 .sl-connecting .sl-handle {
   opacity: 1;
 }
+/* Touch screens have no hover, so the connection points stay visible there. */
+@media (hover: none) {
+  .sl-handle.react-flow__handle {
+    opacity: 1;
+  }
+}
 /* A larger invisible hit area makes the small dots easy to grab, also on touch. */
 .sl-handle.react-flow__handle::after {
   content: '';

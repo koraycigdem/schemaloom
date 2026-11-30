@@ -22,6 +22,8 @@ interface UiState {
   theme: 'light' | 'dark'
   dialect: DialectId
   dockTab: DockTab
+  /** The side panel can be hidden to give the canvas the whole width (tablets). */
+  dockOpen: boolean
   selection: Selection
   pendingConnection: PendingConnection | null
   /** The import dialog, optionally pre-filled with the text of an opened .sql file. */
@@ -31,6 +33,7 @@ interface UiState {
   setTheme: (theme: 'light' | 'dark') => void
   setDialect: (dialect: DialectId) => void
   setDockTab: (tab: DockTab) => void
+  setDockOpen: (open: boolean) => void
   select: (selection: Selection) => void
   setPendingConnection: (pending: PendingConnection | null) => void
   setImportDialog: (dialog: { initialSql: string } | null) => void
@@ -50,6 +53,8 @@ export const useUiStore = create<UiState>()(
       theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
       dialect: 'postgres',
       dockTab: 'sql',
+      // Start closed on narrow screens, where the panel would cover the canvas.
+      dockOpen: window.innerWidth >= 1024,
       selection: null,
       pendingConnection: null,
       importDialog: null,
@@ -57,7 +62,9 @@ export const useUiStore = create<UiState>()(
       generateOpen: false,
       setTheme: (theme) => set({ theme }),
       setDialect: (dialect) => set({ dialect }),
-      setDockTab: (dockTab) => set({ dockTab }),
+      // Asking for a tab means wanting to see it, so the panel opens too.
+      setDockTab: (dockTab) => set({ dockTab, dockOpen: true }),
+      setDockOpen: (dockOpen) => set({ dockOpen }),
       // Any other selection ends the highlight of a clicked issue.
       select: (selection) => set({ selection, focus: null }),
       setGenerateOpen: (generateOpen) => set({ generateOpen }),
