@@ -12,7 +12,8 @@ export type RelationEdgeType = Edge<{ kind: RelationKind; color: number }, 'rela
  */
 export function RelationMarkers() {
   return (
-    <svg className="pointer-events-none absolute size-0" aria-hidden>
+    // The id lets the image export copy these definitions into the exported picture.
+    <svg id="sl-markers" className="pointer-events-none absolute size-0" aria-hidden>
       <defs>
         {Array.from({ length: THREAD_COLOR_COUNT }, (_, color) => (
           <g key={color} stroke={`var(--thread-${color})`} strokeWidth="1.6" fill="none">
