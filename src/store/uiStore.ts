@@ -27,6 +27,7 @@ interface UiState {
   /** The import dialog, optionally pre-filled with the text of an opened .sql file. */
   importDialog: { initialSql: string } | null
   focus: Focus | null
+  generateOpen: boolean
   setTheme: (theme: 'light' | 'dark') => void
   setDialect: (dialect: DialectId) => void
   setDockTab: (tab: DockTab) => void
@@ -35,6 +36,7 @@ interface UiState {
   setImportDialog: (dialog: { initialSql: string } | null) => void
   /** Selects the issue's table and highlights its columns, without leaving the Checks tab. */
   focusIssue: (focus: Focus) => void
+  setGenerateOpen: (open: boolean) => void
 }
 
 /**
@@ -52,11 +54,13 @@ export const useUiStore = create<UiState>()(
       pendingConnection: null,
       importDialog: null,
       focus: null,
+      generateOpen: false,
       setTheme: (theme) => set({ theme }),
       setDialect: (dialect) => set({ dialect }),
       setDockTab: (dockTab) => set({ dockTab }),
       // Any other selection ends the highlight of a clicked issue.
       select: (selection) => set({ selection, focus: null }),
+      setGenerateOpen: (generateOpen) => set({ generateOpen }),
       focusIssue: (focus) => set({ focus, selection: { type: 'table', id: focus.tableId } }),
       setPendingConnection: (pendingConnection) => set({ pendingConnection }),
       setImportDialog: (importDialog) => set({ importDialog }),

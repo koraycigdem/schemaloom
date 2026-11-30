@@ -2,6 +2,7 @@ import { ReactFlowProvider, useReactFlow } from '@xyflow/react'
 import { useCallback, useEffect, useRef } from 'react'
 import { Canvas } from './components/canvas/Canvas'
 import { TABLE_NODE_WIDTH } from './components/canvas/handles'
+import { GenerateDialog } from './components/dialogs/GenerateDialog'
 import { ImportSqlDialog } from './components/dialogs/ImportSqlDialog'
 import { RelationDialog } from './components/dialogs/RelationDialog'
 import { Toolbar } from './components/layout/Toolbar'
@@ -15,6 +16,7 @@ function Workspace() {
   const theme = useUiStore((s) => s.theme)
   const pending = useUiStore((s) => s.pendingConnection)
   const importDialog = useUiStore((s) => s.importDialog)
+  const generateOpen = useUiStore((s) => s.generateOpen)
   const canvasRef = useRef<HTMLDivElement>(null)
   const { screenToFlowPosition, fitView } = useReactFlow()
 
@@ -79,6 +81,7 @@ function Workspace() {
       {importDialog && (
         <ImportSqlDialog initialSql={importDialog.initialSql} onImported={fitDiagram} />
       )}
+      {generateOpen && <GenerateDialog onGenerated={fitDiagram} />}
       <Toasts />
     </div>
   )

@@ -6,6 +6,7 @@ import {
   FolderOpen,
   ImageDown,
   LayoutGrid,
+  MessageSquareText,
   Moon,
   Plus,
   Redo2,
@@ -45,6 +46,7 @@ export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fi
   const setTheme = useUiStore((s) => s.setTheme)
   const select = useUiStore((s) => s.select)
   const openImport = useUiStore((s) => s.setImportDialog)
+  const openGenerate = useUiStore((s) => s.setGenerateOpen)
   const { getNodes } = useReactFlow()
   // Subscribing to the history store keeps the undo/redo buttons' disabled state live.
   const canUndo = useStore(useSchemaStore.temporal, (s) => s.pastStates.length > 0)
@@ -155,6 +157,9 @@ export function Toolbar({ onAddTable, fitDiagram }: { onAddTable: () => void; fi
         >
           {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         </IconButton>
+        <Button className="ml-1" onClick={() => openGenerate(true)} title="Describe a system and let Claude propose the tables">
+          <MessageSquareText size={15} /> <span className="max-lg:hidden">Describe</span>
+        </Button>
         <Button variant="primary" className="ml-1" onClick={onAddTable}>
           <Plus size={15} /> Add table
         </Button>
