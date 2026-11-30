@@ -153,13 +153,13 @@ CREATE INDEX idx_orders_customer_id ON orders (customer_id);
     expect(sql.match(/uq_orders_customer_id/g)).toHaveLength(1)
   })
 
-  it('omits ON DELETE for NO ACTION and maps RESTRICT to NO ACTION on SQL Server', () => {
+  it('omits ON DELETE for NO ACTION, and for RESTRICT on SQL Server where it means the same', () => {
     const schema = shop()
     schema.relations[0].onDelete = 'no action'
     expect(generateSql(schema, 'postgres')).not.toContain('ON DELETE')
     schema.relations[0].onDelete = 'restrict'
     expect(generateSql(schema, 'postgres')).toContain('ON DELETE RESTRICT')
-    expect(generateSql(schema, 'mssql')).toContain('ON DELETE NO ACTION')
+    expect(generateSql(schema, 'mssql')).not.toContain('ON DELETE')
   })
 
   it('skips a conceptual many-to-many relation and says why', () => {

@@ -111,9 +111,10 @@ function foreignKey(dialect: Dialect, schema: Schema, relation: Relation): strin
     `${INDENT}FOREIGN KEY (${list(fromCols)})`,
     `${INDENT}REFERENCES ${ident(dialect, to.name)} (${list(toCols)})`,
   ]
-  if (relation.onDelete !== 'no action') {
-    lines.push(`${INDENT}ON DELETE ${dialect.mapAction(relation.onDelete)}`)
-  }
+  // NO ACTION is the default everywhere, so it is left out. On SQL Server
+  // RESTRICT also maps to NO ACTION, which is why the check is on the mapped value.
+  const action = dialect.mapAction(relation.onDelete)
+  if (action !== 'NO ACTION') lines.push(`${INDENT}ON DELETE ${action}`)
   return lines.join('\n') + ';'
 }
 
