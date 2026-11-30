@@ -287,7 +287,27 @@ yanıt. Diyalogun tamamı da tarayıcıda, araya giren sahte bir API ile
 (CORS ön kontrolü dahil) uçtan uca denendi. İstek biçimi Anthropic'in
 güncel belgelerine göre kuruldu.
 
-## 17. Testler
+## 17. Son dokunuşlar (v1.0)
+
+- **Örnekler aynı yoldan geçer:** E-ticaret ve okul örnekleri, Claude'un
+  önerileriyle aynı sade biçimde (isimlerle) yazıldı ve aynı dönüştürücüden
+  geçiyor. Böylece örnekler de doğrulanıyor, index'leri ekleniyor ve otomatik
+  yerleşiyor. Bir test, her örneğin hiç uyarı üretmediğini ve üç dialect'te
+  SQL gidiş-dönüşünden birebir geçtiğini kontrol ediyor. İlk izlenimi
+  oluşturan şeyin hatalı olmaması garanti altında.
+- **Tarayıcı çevirisi:** Chrome sayfayı Türkçeye çevirdiğinde tablo
+  adlarını da çeviriyordu (`students` → "öğrenciler", `integer` →
+  "tamsayı"). Bu, ekranda gördüğünüz şemayla gerçek şemanın farklı olması
+  demek. Tablo düğümleri, SQL paneli ve uyarı mesajlarındaki tırnaklı
+  isimler `translate="no"` ile işaretlendi: açıklamalar çevrilir, isimler
+  çevrilmez.
+- **Tablet:** 1024 pikselden dar ekranlarda yan panel tuvalin üstünde açılır
+  ve kapatılabilir. Dokunmatik ekranda fareyle üzerine gelme (hover) olmadığı
+  için bağlantı noktaları `@media (hover: none)` ile her zaman görünür.
+- **Paylaşım önizlemesi:** LinkedIn'de link paylaşıldığında görünen görsel
+  için `og:image` ve ilgili meta etiketleri eklendi.
+
+## 18. Testler
 
 `npm test` şunları doğrular:
 
@@ -302,6 +322,7 @@ güncel belgelerine göre kuruldu.
 - Tasarım kontrolü: her kural için yakaladığı ve yakalamaması gereken
   durumlar, hızlı düzeltmelerin sorunu gerçekten gidermesi, örnek şemanın
   hiç uyarı üretmemesi
+- Örnekler: tasarım kontrolünden uyarısız geçmeleri ve SQL gidiş-dönüşü
 - Claude API: istek başlıkları ve gövdesi, her hata durumu, iptal; öneriden
   şemaya dönüşüm, mevcut şemayı genişletme, üretilen şemanın tasarım
   kontrolünden uyarısız geçmesi

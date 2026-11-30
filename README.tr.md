@@ -6,11 +6,11 @@ için çalıştırılmaya hazır SQL üretir.
 
 Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
 
-![SchemaLoom](docs/screenshot-light.png)
+**[Canlı demoyu aç](https://schemaloom.vercel.app)** | [English README](README.md) | [Mimari notları](docs/MIMARI.md)
 
-[English README](README.md)
+![SchemaLoom demo](docs/demo.gif)
 
-## Özellikler (v0.4)
+## Özellikler (v1.0)
 
 - **Görsel ER editörü:** tablo ekleme, sütun tanımlama (isim, tip, PK, NOT NULL,
   UNIQUE, otomatik artan, varsayılan değer), sürükle-bırak.
@@ -34,7 +34,13 @@ Sunucu yok, hesap yok: şemanız kendi tarayıcınızda saklanır.
   de isteyebilirsiniz. Kendi Claude API anahtarınızla çalışır; anahtar yalnızca
   tarayıcınızda saklanır. Anahtar yoksa özellik kapalıdır, gerisi aynen çalışır.
 - **Otomatik düzen:** tek tıkla tabloları çizgiler en az kesişecek şekilde dizer.
-- Geri al / yinele, otomatik kayıt, açık ve koyu tema.
+- **Hazır örnekler:** kütüphane, e-ticaret ve okul; hepsi tasarım kontrolünden
+  uyarısız geçer.
+- **Tablette çalışır:** yan panel kapanır, dokunmatik ekranda bağlantı
+  noktaları her zaman görünür.
+- **Çeviriye dayanıklı:** tarayıcı sayfayı çevirdiğinde menüler çevrilir ama
+  tablo ve sütun adları, tipler ve SQL kodu olduğu gibi kalır.
+- Geri al / yinele (Ctrl+Z), kaydet (Ctrl+S), otomatik kayıt, açık ve koyu tema.
 
 ## Kurulum
 
@@ -60,7 +66,7 @@ Mimari kararların Türkçe anlatımı: [docs/MIMARI.md](docs/MIMARI.md).
 - [x] JSON içe/dışa aktarma, PNG ve SVG
 - [x] Tasarım kontrolü: PK'sız tablo, index'siz FK, isimlendirme, normalizasyon ipuçları
 - [x] Doğal dilden şema (Claude API, kullanıcının kendi anahtarıyla)
-- [ ] Örnek şemalar ve tablet düzeni
+- [x] Örnek şemalar ve tablet düzeni
 
 ## Lisans
 

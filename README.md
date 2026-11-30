@@ -5,13 +5,11 @@ relations on a canvas and get ready-to-run SQL for PostgreSQL, MySQL and SQL Ser
 
 No backend, no account: your schema is saved in your own browser.
 
-![SchemaLoom demo: drawing a many-to-many relation and switching SQL dialects](docs/demo.gif)
+**[Open the live demo](https://schemaloom.vercel.app)** | [Türkçe README](README.tr.md) | [Architecture notes (Turkish)](docs/MIMARI.md)
 
-**Live demo:** https://schemaloom.vercel.app · [Türkçe README](README.tr.md)
+![SchemaLoom demo: a many-to-many relation becomes a junction table, the SQL switches between databases, an imported script is checked and fixed](docs/demo.gif)
 
 ## Features
-
-Working today (v0.4):
 
 - **Visual ER editor.** Add tables, define columns (name, type, primary key,
   NOT NULL, UNIQUE, auto-increment, default value) and drag tables around.
@@ -50,9 +48,14 @@ Working today (v0.4):
   only in your browser; without a key the feature stays off and nothing
   else changes.
 - **Tidy up.** One click re-arranges all tables so lines cross as little as possible.
+- **Examples.** A library, an online shop and a school, each passing every
+  design check, one click away from the File menu or the empty canvas.
+- **Works on tablets.** The side panel folds away, and connection points
+  stay visible on touch screens, where there is no hover.
 - **Undo and redo**, autosave to `localStorage`, light and dark themes.
-
-Planned: see the [roadmap](#roadmap).
+- **Translation-safe.** When the browser translates the page, menus and
+  explanations are translated but table names, column names, types and SQL
+  are left alone.
 
 | Light | Dark |
 | --- | --- |
@@ -71,6 +74,17 @@ Planned: see the [roadmap](#roadmap).
 | Auto layout | [dagre](https://github.com/dagrejs/dagre) | Layered graph layout: parents left of children, few crossings |
 | Validation | zod (`zod/mini`) | Checks files and saved data at runtime; the mini build keeps the bundle small |
 | Tests | Vitest | Same config as Vite; runs the core logic in plain Node |
+
+## Keyboard shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
+| Ctrl+S | Save the project as a `.schemaloom.json` file |
+| Delete or Backspace | Delete the selected table or relation |
+| Ctrl+Enter | Generate, in the "Describe a system" dialog |
+
+On macOS, use Cmd instead of Ctrl.
 
 ## Getting started
 
@@ -161,12 +175,20 @@ A longer write-up in Turkish is in [docs/MIMARI.md](docs/MIMARI.md).
 
 ## Roadmap
 
+All planned features are done (v1.0):
+
 - [x] Visual editor and SQL generation for three dialects
 - [x] Import: paste `CREATE TABLE` SQL and get the diagram
 - [x] JSON import/export, PNG and SVG export
 - [x] Design checks: missing primary keys, unindexed foreign keys, naming, normalization hints
 - [x] Describe a system in plain language and get a schema (Claude API, bring your own key)
-- [ ] Example gallery (library, e-commerce, school), tablet layout polish
+- [x] Example gallery (library, e-commerce, school), tablet layout
+
+Ideas for later:
+
+- Export migration scripts (`ALTER TABLE`) between two versions of a schema
+- `CHECK` constraints and enum types in the model
+- Real-time collaboration on one diagram
 
 ## Privacy and the API key
 
